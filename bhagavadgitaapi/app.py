@@ -122,6 +122,14 @@ def slokas_by_speaker(speaker):
 
 
 if __name__ == "__main__":
-    # host="0.0.0.0" makes it listen on every network interface, not just localhost,
-    # so other devices on the same LAN can reach it via your machine's IP.
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    import os
+
+    # Render (and most hosts) inject the port to listen on via $PORT.
+    # Locally, this just falls back to 5000 like before.
+    port = int(os.environ.get("PORT", 5000))
+
+    # Debug mode should never be on in production — it exposes the
+    # interactive debugger/console to anyone who can trigger a 500 error.
+    debug = os.environ.get("FLASK_DEBUG", "false").lower() == "true"
+
+    app.run(host="0.0.0.0", port=port, debug=debug)
